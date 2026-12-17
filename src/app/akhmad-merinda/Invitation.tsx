@@ -1,0 +1,299 @@
+'use client';
+
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import s from './akhmad-merinda.module.css';
+import { COUPLE, COUNTDOWN_ISO, EVENTS, GALLERY, MUSIC_URL, TEXT, calendarUrl, gImg, img, srcSet } from './data';
+import Wishes from './Wishes';
+
+function useReveal(open: boolean) {
+  useEffect(() => {
+    if (!open) return;
+    const els = document.querySelectorAll('[data-rv]');
+    const io = new IntersectionObserver(
+      (es) => es.forEach((e) => e.isIntersecting && e.target.setAttribute('data-in', '')),
+      { threshold: 0.12 }
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [open]);
+}
+
+function useCountdown() {
+  const [left, setLeft] = useState({ d: 0, h: 0, m: 0, sec: 0, done: false });
+  useEffect(() => {
+    const target = new Date(COUNTDOWN_ISO).getTime();
+    const tick = () => {
+      const diff = target - Date.now();
+      if (diff <= 0) return setLeft({ d: 0, h: 0, m: 0, sec: 0, done: true });
+      setLeft({
+        d: Math.floor(diff / 86400000),
+        h: Math.floor(diff / 3600000) % 24,
+        m: Math.floor(diff / 60000) % 60,
+        sec: Math.floor(diff / 1000) % 60,
+        done: false,
+      });
+    };
+    tick();
+    const t = setInterval(tick, 1000);
+    return () => clearInterval(t);
+  }, []);
+  return left;
+}
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
+export default function Invitation({ guest }: { guest: string }) {
+  const [open, setOpen] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const [lightbox, setLightbox] = useState<number | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const cd = useCountdown();
+  useReveal(open);
+
+  useEffect(() => {
+    document.body.style.overflow = open && lightbox === null ? '' : 'hidden';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [open, lightbox]);
+
+  const openInvitation = () => {
+    setLeaving(true);
+    if (MUSIC_URL && audioRef.current) {
+      audioRef.current.play().then(() => setPlaying(true)).catch(() => {});
+    }
+    setTimeout(() => {
+      setOpen(true);
+      window.scrollTo(0, 0);
+    }, 750);
+  };
+
+  const toggleMusic = () => {
+    const a = audioRef.current;
+    if (!a) return;
+    if (playing) {
+      a.pause();
+      setPlaying(false);
+    } else {
+      a.play().then(() => setPlaying(true)).catch(() => {});
+    }
+  };
+
+  const step = useCallback(
+    (dir: 1 | -1) => setLightbox((i) => (i === null ? i : (i + dir + GALLERY.length) % GALLERY.length)),
+    []
+  );
+
+  useEffect(() => {
+    if (lightbox === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightbox(null);
+      if (e.key === 'ArrowRight') step(1);
+      if (e.key === 'ArrowLeft') step(-1);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [lightbox, step]);
+
+  return (
+    <main className={s.page}>
+      {MUSIC_URL && <audio ref={audioRef} src={MUSIC_URL} loop preload="none" />}
+
+      {!open && (
+        <section className={`${s.cover} ${leaving ? s.coverOut : ''}`} aria-label="Sampul undangan">
+          <img className={s.coverImg} src={img('cover')} srcSet={srcSet('cover')} sizes="100vw" alt="Akhmad dan Merinda dengan buket mawar merah di hutan pinus" />
+          <div className={s.coverShade} />
+          <div className={s.coverInner}>
+            <p className={s.eyebrow}>The Wedding Of</p>
+            <h1 className={s.coverNames}>
+              Akhmad <span className={s.amp}>&amp;</span> Merinda
+            </h1>
+            <div className={s.coverGuest}>
+              <p>{TEXT.kepada}</p>
+              <strong>{guest || 'Tamu Undangan'}</strong>
+              <small>*Mohon maaf apabila ada kesalahan penulisan nama &amp; gelar</small>
+            </div>
+            <button type="button" className={s.openBtn} onClick={openInvitation}>
+              Let&apos;s Open
+            </button>
+          </div>
+        </section>
+      )}
+
+      {open && (
+        <>
+          {MUSIC_URL && (
+            <button type="button" className={`${s.musicBtn} ${playing ? s.spin : ''}`} onClick={toggleMusic} aria-label={playing ? 'Matikan musik' : 'Putar musik'}>
+              ♪
+            </button>
+          )}
+
+          {/* Hero */}
+          <section className={s.hero}>
+            <img className={s.fullImg} src={img('hero')} srcSet={srcSet('hero')} sizes="100vw" alt="Akhmad dan Merinda saling memandang dengan buket mawar merah" />
+            <div className={s.heroShade} />
+            <div className={s.heroInner}>
+              <p className={s.eyebrow} data-rv="up">The Wedding Of</p>
+              <h2 className={s.heroNames} data-rv="up">
+                Akhmad <span className={s.amp}>&amp;</span> Merinda
+              </h2>
+              <p className={s.heroDate} data-rv="up">28 . 12 . 2026</p>
+            </div>
+            <span className={s.scrollHint} aria-hidden>⌄</span>
+          </section>
+
+          {/* Quote */}
+          <section className={s.section}>
+            <p className={s.salam} data-rv="up">{TEXT.salam}</p>
+            <blockquote className={s.quote} data-rv="up">
+              <p>“{TEXT.arRuum}”</p>
+              <cite>{TEXT.arRuumSrc}</cite>
+            </blockquote>
+            <p className={s.body} data-rv="up">{TEXT.pembuka}</p>
+          </section>
+
+          {/* Mempelai wanita */}
+          <section className={s.person}>
+            <img className={s.fullImg} src={img('bride')} srcSet={srcSet('bride')} sizes="100vw" alt="Merinda Safa Altafania memegang buket mawar merah" loading="lazy" />
+            <div className={s.personShade} />
+            <div className={s.personInner}>
+              <p className={s.eyebrow} data-rv="up">Mempelai Wanita</p>
+              <h3 className={s.personNick} data-rv="up">{COUPLE.bride.nick}</h3>
+              <p className={s.personFull} data-rv="up">{COUPLE.bride.full}</p>
+              <p className={s.personParents} data-rv="up">{COUPLE.bride.parents}</p>
+            </div>
+          </section>
+
+          <div className={s.ampDivider} aria-hidden>&amp;</div>
+
+          {/* Mempelai pria */}
+          <section className={s.person}>
+            <img className={s.fullImg} src={img('groom')} srcSet={srcSet('groom')} sizes="100vw" alt="Akhmad Nur Rochman di bawah langit senja" loading="lazy" />
+            <div className={s.personShade} />
+            <div className={s.personInner}>
+              <p className={s.eyebrow} data-rv="up">Mempelai Pria</p>
+              <h3 className={s.personNick} data-rv="up">{COUPLE.groom.nick}</h3>
+              <p className={s.personFull} data-rv="up">{COUPLE.groom.full}</p>
+              <p className={s.personParents} data-rv="up">{COUPLE.groom.parents}</p>
+            </div>
+          </section>
+
+          {/* Foto jeda */}
+          <section className={s.breakPhoto}>
+            <img className={s.fullImg} src={img('break1')} srcSet={srcSet('break1')} sizes="100vw" alt="Merinda menyentuh pipi Akhmad di hutan pinus" loading="lazy" />
+          </section>
+
+          {/* Save the date */}
+          <section className={s.section}>
+            <p className={s.eyebrowDark} data-rv="up">Save The Date</p>
+            <h3 className={s.secTitle} data-rv="up">Menghitung Hari</h3>
+            <p className={s.body} data-rv="up">Senin, 28 Desember 2026 — akad nikah kami.</p>
+            {cd.done ? (
+              <p className={s.body} data-rv="up">Hari bahagia itu telah tiba.</p>
+            ) : (
+              <div className={s.countdown} data-rv="up" role="timer" aria-label="Hitung mundur ke akad nikah">
+                {[
+                  [cd.d, 'Hari'],
+                  [cd.h, 'Jam'],
+                  [cd.m, 'Menit'],
+                  [cd.sec, 'Detik'],
+                ].map(([v, label]) => (
+                  <div key={label as string} className={s.cdBox}>
+                    <strong>{pad(v as number)}</strong>
+                    <span>{label}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+
+          {/* Acara */}
+          {EVENTS.map((e) => (
+            <section key={e.id} className={s.event}>
+              <img className={s.fullImg} src={img(e.photo)} srcSet={srcSet(e.photo)} sizes="100vw" alt="" loading="lazy" />
+              <div className={s.eventShade} />
+              <div className={s.eventInner}>
+                <p className={s.eyebrow} data-rv="up">{e.name}</p>
+                <div className={s.eventDate} data-rv="up">
+                  <span>{e.day}</span>
+                  <strong>{e.dateNum}</strong>
+                  <span>{e.monthYear}</span>
+                </div>
+                <p className={s.eventTime} data-rv="up">Pukul {e.time}</p>
+                <p className={s.eventVenue} data-rv="up">{e.venue}</p>
+                <p className={s.eventAddr} data-rv="up">{e.address}</p>
+                <div className={s.eventBtns} data-rv="up">
+                  <a className={s.btnSolid} href={e.mapsUrl} target="_blank" rel="noreferrer">Lihat Lokasi</a>
+                  <a className={s.btnGhost} href={calendarUrl(e)} target="_blank" rel="noreferrer">Simpan Tanggal</a>
+                </div>
+              </div>
+            </section>
+          ))}
+
+          {/* Foto jeda 2 */}
+          <section className={s.breakPhoto}>
+            <img className={s.fullImg} src={img('break2')} srcSet={srcSet('break2')} sizes="100vw" alt="Akhmad menutup wajah dengan buket mawar, Merinda memandangnya" loading="lazy" />
+          </section>
+
+          {/* Galeri */}
+          <section className={s.section}>
+            <p className={s.eyebrowDark} data-rv="up">Our Moments</p>
+            <h3 className={s.secTitle} data-rv="up">Galeri</h3>
+            <div className={s.gallery}>
+              {GALLERY.map((g, i) => (
+                <button key={g.id} type="button" className={s.gItem} onClick={() => setLightbox(i)} aria-label={`Perbesar foto: ${g.alt}`}>
+                  <img src={gImg(g.id)} alt={g.alt} loading="lazy" />
+                </button>
+              ))}
+            </div>
+          </section>
+
+          {/* RSVP */}
+          <section className={s.section}>
+            <p className={s.eyebrowDark} data-rv="up">RSVP</p>
+            <h3 className={s.secTitle} data-rv="up">Konfirmasi Kehadiran</h3>
+            <p className={s.body} data-rv="up">Mohon kabari kami kehadiran Anda, dan titipkan doa untuk kedua mempelai.</p>
+            <Wishes guest={guest} />
+          </section>
+
+          {/* Penutup */}
+          <section className={s.closing}>
+            <img className={s.fullImg} src={img('closing')} srcSet={srcSet('closing')} sizes="100vw" alt="Akhmad dan Merinda berjalan bergandengan di jalan setapak hutan" loading="lazy" />
+            <div className={s.closingShade} />
+            <div className={s.closingInner}>
+              <p className={s.bodyLight} data-rv="up">{TEXT.kehormatan}</p>
+              <p className={s.salamLight} data-rv="up">{TEXT.penutup}</p>
+              <p className={s.bodyLight} data-rv="up">{TEXT.berbahagia}</p>
+              <h3 className={s.heroNames} data-rv="up">
+                Akhmad <span className={s.amp}>&amp;</span> Merinda
+              </h3>
+              <div className={s.families} data-rv="up">
+                {TEXT.keluarga.map((k) => (
+                  <p key={k}>{k}</p>
+                ))}
+              </div>
+              <p className={s.monogram} data-rv="up" aria-hidden>
+                {COUPLE.monogram[0]} <span>&amp;</span> {COUPLE.monogram[1]}
+              </p>
+            </div>
+          </section>
+
+          <footer className={s.footer}>
+            <p>Dibuat dengan ♥ oleh <a href="https://www.ruanghadir.net" target="_blank" rel="noreferrer">RuangHadir</a></p>
+          </footer>
+        </>
+      )}
+
+      {lightbox !== null && (
+        <div className={s.lightbox} role="dialog" aria-modal="true" aria-label="Foto galeri" onClick={() => setLightbox(null)}>
+          <img src={gImg(GALLERY[lightbox].id, true)} alt={GALLERY[lightbox].alt} onClick={(e) => e.stopPropagation()} />
+          <button type="button" className={s.lbClose} aria-label="Tutup">×</button>
+          <button type="button" className={`${s.lbNav} ${s.lbPrev}`} aria-label="Foto sebelumnya" onClick={(e) => { e.stopPropagation(); step(-1); }}>‹</button>
+          <button type="button" className={`${s.lbNav} ${s.lbNext}`} aria-label="Foto berikutnya" onClick={(e) => { e.stopPropagation(); step(1); }}>›</button>
+          <span className={s.lbCount}>{lightbox + 1} / {GALLERY.length}</span>
+        </div>
+      )}
+    </main>
+  );
+}

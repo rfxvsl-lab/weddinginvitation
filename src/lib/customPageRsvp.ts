@@ -8,7 +8,7 @@ import { dbExecute } from './turso';
  */
 
 /** Halaman khusus yang boleh menerima RSVP. */
-export const CUSTOM_PAGE_KEYS = new Set(['dani-tia']);
+export const CUSTOM_PAGE_KEYS = new Set(['dani-tia', 'akhmad-merinda']);
 
 export type CustomRsvpStatus = 'Hadir' | 'Tidak Hadir' | 'Masih Ragu';
 export const CUSTOM_RSVP_STATUSES: CustomRsvpStatus[] = ['Hadir', 'Tidak Hadir', 'Masih Ragu'];
