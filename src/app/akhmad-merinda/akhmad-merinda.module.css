@@ -274,3 +274,79 @@
 .lbCount { position: absolute; bottom: max(1.1rem, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); letter-spacing: 0.3em; font-size: 0.78rem; color: var(--cream); }
 .choice input { width: 1px; height: 1px; padding: 0; }
 .hp input { width: 1px; padding: 0; }
+
+/* ===== v2: overlap, sticky stack, variasi animasi ===== */
+.progress {
+  position: fixed; top: 0; left: 50%; translate: -50% 0; z-index: 50;
+  width: min(560px, 100vw); height: 3px; background: var(--gold);
+  transform-origin: 0 50%; transform: scaleX(0);
+}
+.grain {
+  position: fixed; inset: 0; z-index: 45; pointer-events: none; opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.9'/%3E%3C/svg%3E");
+}
+
+/* reveal variants */
+.page [data-rv='left'] { transform: translateX(-44px); }
+.page [data-rv='right'] { transform: translateX(44px); }
+.page [data-rv='zoom'] { transform: scale(0.92); }
+.page [data-rv='clip'] { opacity: 1; transform: none; clip-path: inset(0 0 100% 0); transition: clip-path 1.2s cubic-bezier(0.22, 1, 0.36, 1); }
+.page [data-rv='clip'][data-in] { clip-path: inset(0 0 0 0); }
+.page [data-rv][data-in] { transform: none; }
+
+/* sticky stacking: foto full-screen nempel, seksi berikutnya meluncur menimpa */
+.hero, .person, .breakPhoto, .event { position: sticky; top: 0; }
+.section, .closing, .footer, .marquee { position: relative; z-index: 2; }
+.person { z-index: 1; }
+.ampDivider { position: relative; z-index: 2; margin-top: -3.2rem; background: transparent; text-shadow: 0 4px 24px rgba(0,0,0,0.6); }
+
+/* overlap: kartu teks naik menimpa foto di atasnya */
+.section { border-radius: 28px 28px 0 0; margin-top: -28px; box-shadow: 0 -18px 44px rgba(6, 18, 12, 0.35); }
+.marquee + .section { margin-top: 0; border-radius: 0; box-shadow: none; }
+.eventInner {
+  background: linear-gradient(180deg, transparent, rgba(8, 20, 13, 0.55) 22%, rgba(8, 20, 13, 0.88));
+  border-radius: 28px 28px 0 0;
+}
+.closingInner { background: linear-gradient(180deg, transparent, rgba(8, 20, 13, 0.6) 30%, rgba(8, 20, 13, 0.92)); }
+
+/* marquee nama */
+.marquee {
+  background: var(--forest); color: var(--cream); overflow: hidden;
+  padding: 1.1rem 0; border-block: 1px solid rgba(201, 168, 106, 0.35);
+}
+.marqueeTrack { display: flex; width: max-content; animation: marquee 26s linear infinite; }
+.marqueeTrack span {
+  font-family: var(--am-display), serif; font-size: 1.5rem; letter-spacing: 0.14em;
+  text-transform: uppercase; white-space: nowrap;
+}
+.marqueeTrack i { font-family: var(--am-script), cursive; text-transform: none; color: var(--gold); font-size: 1.7rem; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+/* foto jeda: caption vertikal editorial */
+.breakPhoto::after {
+  content: 'AKHMAD — MERINDA'; position: absolute; right: 0.9rem; top: 50%;
+  writing-mode: vertical-rl; letter-spacing: 0.5em; font-size: 0.66rem;
+  color: rgba(244, 239, 228, 0.85); text-shadow: 0 2px 12px rgba(0,0,0,0.7); z-index: 1;
+}
+
+/* countdown: angka berdenyut halus tiap detik lewat animasi ulang skala */
+.cdBox strong { display: inline-block; animation: cdPulse 1s ease-in-out infinite; }
+@keyframes cdPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+
+/* galeri: item ganjil turun, rasa editorial asimetris */
+.gItem:nth-child(odd) { transform: translateY(14px); }
+.gallery { padding-bottom: 14px; }
+
+/* ring monogram berputar */
+.ring { position: relative; width: 128px; height: 128px; margin: 2.2rem auto 0; }
+.ring svg { width: 100%; height: 100%; animation: spin 22s linear infinite; }
+.ring text { font-size: 10.5px; letter-spacing: 3.5px; fill: var(--gold); font-family: var(--am-sans), sans-serif; }
+.ring span {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-family: var(--am-display), serif; font-size: 1.5rem; letter-spacing: 0.18em; color: var(--cream);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marqueeTrack, .ring svg, .cdBox strong { animation: none !important; }
+  .page [data-rv='clip'] { clip-path: none; }
+}

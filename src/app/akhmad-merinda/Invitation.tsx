@@ -42,6 +42,36 @@ function useCountdown() {
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
+/** Parallax ringan: elemen [data-px] bergeser proporsional posisi scroll-nya. */
+function useParallax(open: boolean) {
+  useEffect(() => {
+    if (!open || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const els = Array.from(document.querySelectorAll<HTMLElement>('[data-px]'));
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const vh = window.innerHeight;
+      for (const el of els) {
+        const r = el.parentElement?.getBoundingClientRect();
+        if (!r || r.bottom < 0 || r.top > vh) continue;
+        const speed = parseFloat(el.dataset.px || '0.12');
+        const offset = (r.top + r.height / 2 - vh / 2) * speed;
+        el.style.transform = `translateY(${offset.toFixed(1)}px) scale(1.15)`;
+      }
+      const bar = document.getElementById('am-progress');
+      if (bar) {
+        const max = document.documentElement.scrollHeight - vh;
+        bar.style.transform = `scaleX(${max > 0 ? Math.min(1, window.scrollY / max) : 0})`;
+      }
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); cancelAnimationFrame(raf); };
+  }, [open]);
+}
+
 export default function Invitation({ guest }: { guest: string }) {
   const [open, setOpen] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -50,6 +80,7 @@ export default function Invitation({ guest }: { guest: string }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const cd = useCountdown();
   useReveal(open);
+  useParallax(open);
 
   useEffect(() => {
     document.body.style.overflow = open && lightbox === null ? '' : 'hidden';
@@ -123,6 +154,8 @@ export default function Invitation({ guest }: { guest: string }) {
 
       {open && (
         <>
+          <div id="am-progress" className={s.progress} aria-hidden />
+          <div className={s.grain} aria-hidden />
           {MUSIC_URL && (
             <button type="button" className={`${s.musicBtn} ${playing ? s.spin : ''}`} onClick={toggleMusic} aria-label={playing ? 'Matikan musik' : 'Putar musik'}>
               ♪
@@ -131,7 +164,7 @@ export default function Invitation({ guest }: { guest: string }) {
 
           {/* Hero */}
           <section className={s.hero}>
-            <img className={s.fullImg} src={img('hero')} srcSet={srcSet('hero')} sizes="100vw" alt="Akhmad dan Merinda saling memandang dengan buket mawar merah" />
+            <img className={s.fullImg} data-px="0.1" src={img('hero')} srcSet={srcSet('hero')} sizes="100vw" alt="Akhmad dan Merinda saling memandang dengan buket mawar merah" />
             <div className={s.heroShade} />
             <div className={s.heroInner}>
               <p className={s.eyebrow} data-rv="up">The Wedding Of</p>
@@ -143,10 +176,18 @@ export default function Invitation({ guest }: { guest: string }) {
             <span className={s.scrollHint} aria-hidden>⌄</span>
           </section>
 
+          <div className={s.marquee} aria-hidden>
+            <div className={s.marqueeTrack}>
+              {Array.from({ length: 2 }).map((_, k) => (
+                <span key={k}>Akhmad <i>&amp;</i> Merinda — 28.12.2026 — Akhmad <i>&amp;</i> Merinda — 28.12.2026 —&nbsp;</span>
+              ))}
+            </div>
+          </div>
+
           {/* Quote */}
           <section className={s.section}>
             <p className={s.salam} data-rv="up">{TEXT.salam}</p>
-            <blockquote className={s.quote} data-rv="up">
+            <blockquote className={s.quote} data-rv="zoom">
               <p>“{TEXT.arRuum}”</p>
               <cite>{TEXT.arRuumSrc}</cite>
             </blockquote>
@@ -155,11 +196,11 @@ export default function Invitation({ guest }: { guest: string }) {
 
           {/* Mempelai wanita */}
           <section className={s.person}>
-            <img className={s.fullImg} src={img('bride')} srcSet={srcSet('bride')} sizes="100vw" alt="Merinda Safa Altafania memegang buket mawar merah" loading="lazy" />
+            <img className={s.fullImg} data-px="0.12" src={img('bride')} srcSet={srcSet('bride')} sizes="100vw" alt="Merinda Safa Altafania memegang buket mawar merah" loading="lazy" />
             <div className={s.personShade} />
             <div className={s.personInner}>
-              <p className={s.eyebrow} data-rv="up">Mempelai Wanita</p>
-              <h3 className={s.personNick} data-rv="up">{COUPLE.bride.nick}</h3>
+              <p className={s.eyebrow} data-rv="left">01 — Mempelai Wanita</p>
+              <h3 className={s.personNick} data-rv="left">{COUPLE.bride.nick}</h3>
               <p className={s.personFull} data-rv="up">{COUPLE.bride.full}</p>
               <p className={s.personParents} data-rv="up">{COUPLE.bride.parents}</p>
             </div>
@@ -169,11 +210,11 @@ export default function Invitation({ guest }: { guest: string }) {
 
           {/* Mempelai pria */}
           <section className={s.person}>
-            <img className={s.fullImg} src={img('groom')} srcSet={srcSet('groom')} sizes="100vw" alt="Akhmad Nur Rochman di bawah langit senja" loading="lazy" />
+            <img className={s.fullImg} data-px="0.12" src={img('groom')} srcSet={srcSet('groom')} sizes="100vw" alt="Akhmad Nur Rochman di bawah langit senja" loading="lazy" />
             <div className={s.personShade} />
             <div className={s.personInner}>
-              <p className={s.eyebrow} data-rv="up">Mempelai Pria</p>
-              <h3 className={s.personNick} data-rv="up">{COUPLE.groom.nick}</h3>
+              <p className={s.eyebrow} data-rv="right">02 — Mempelai Pria</p>
+              <h3 className={s.personNick} data-rv="right">{COUPLE.groom.nick}</h3>
               <p className={s.personFull} data-rv="up">{COUPLE.groom.full}</p>
               <p className={s.personParents} data-rv="up">{COUPLE.groom.parents}</p>
             </div>
@@ -181,7 +222,7 @@ export default function Invitation({ guest }: { guest: string }) {
 
           {/* Foto jeda */}
           <section className={s.breakPhoto}>
-            <img className={s.fullImg} src={img('break1')} srcSet={srcSet('break1')} sizes="100vw" alt="Merinda menyentuh pipi Akhmad di hutan pinus" loading="lazy" />
+            <img className={s.fullImg} data-px="0.14" src={img('break1')} srcSet={srcSet('break1')} sizes="100vw" alt="Merinda menyentuh pipi Akhmad di hutan pinus" loading="lazy" />
           </section>
 
           {/* Save the date */}
@@ -192,7 +233,7 @@ export default function Invitation({ guest }: { guest: string }) {
             {cd.done ? (
               <p className={s.body} data-rv="up">Hari bahagia itu telah tiba.</p>
             ) : (
-              <div className={s.countdown} data-rv="up" role="timer" aria-label="Hitung mundur ke akad nikah">
+              <div className={s.countdown} data-rv="zoom" role="timer" aria-label="Hitung mundur ke akad nikah">
                 {[
                   [cd.d, 'Hari'],
                   [cd.h, 'Jam'],
@@ -211,7 +252,7 @@ export default function Invitation({ guest }: { guest: string }) {
           {/* Acara */}
           {EVENTS.map((e) => (
             <section key={e.id} className={s.event}>
-              <img className={s.fullImg} src={img(e.photo)} srcSet={srcSet(e.photo)} sizes="100vw" alt="" loading="lazy" />
+              <img className={s.fullImg} data-px="0.1" src={img(e.photo)} srcSet={srcSet(e.photo)} sizes="100vw" alt="" loading="lazy" />
               <div className={s.eventShade} />
               <div className={s.eventInner}>
                 <p className={s.eyebrow} data-rv="up">{e.name}</p>
@@ -233,14 +274,14 @@ export default function Invitation({ guest }: { guest: string }) {
 
           {/* Foto jeda 2 */}
           <section className={s.breakPhoto}>
-            <img className={s.fullImg} src={img('break2')} srcSet={srcSet('break2')} sizes="100vw" alt="Akhmad menutup wajah dengan buket mawar, Merinda memandangnya" loading="lazy" />
+            <img className={s.fullImg} data-px="0.14" src={img('break2')} srcSet={srcSet('break2')} sizes="100vw" alt="Akhmad menutup wajah dengan buket mawar, Merinda memandangnya" loading="lazy" />
           </section>
 
           {/* Galeri */}
           <section className={s.section}>
             <p className={s.eyebrowDark} data-rv="up">Our Moments</p>
             <h3 className={s.secTitle} data-rv="up">Galeri</h3>
-            <div className={s.gallery}>
+            <div className={s.gallery} data-rv="clip">
               {GALLERY.map((g, i) => (
                 <button key={g.id} type="button" className={s.gItem} onClick={() => setLightbox(i)} aria-label={`Perbesar foto: ${g.alt}`}>
                   <img src={gImg(g.id)} alt={g.alt} loading="lazy" />
@@ -259,7 +300,7 @@ export default function Invitation({ guest }: { guest: string }) {
 
           {/* Penutup */}
           <section className={s.closing}>
-            <img className={s.fullImg} src={img('closing')} srcSet={srcSet('closing')} sizes="100vw" alt="Akhmad dan Merinda berjalan bergandengan di jalan setapak hutan" loading="lazy" />
+            <img className={s.fullImg} data-px="0.08" src={img('closing')} srcSet={srcSet('closing')} sizes="100vw" alt="Akhmad dan Merinda berjalan bergandengan di jalan setapak hutan" loading="lazy" />
             <div className={s.closingShade} />
             <div className={s.closingInner}>
               <p className={s.bodyLight} data-rv="up">{TEXT.kehormatan}</p>
@@ -273,9 +314,13 @@ export default function Invitation({ guest }: { guest: string }) {
                   <p key={k}>{k}</p>
                 ))}
               </div>
-              <p className={s.monogram} data-rv="up" aria-hidden>
-                {COUPLE.monogram[0]} <span>&amp;</span> {COUPLE.monogram[1]}
-              </p>
+              <div className={s.ring} data-rv="zoom" aria-hidden>
+                <svg viewBox="0 0 120 120">
+                  <defs><path id="am-ring" d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0" /></defs>
+                  <text><textPath href="#am-ring">AKHMAD &amp; MERINDA • 28 . 12 . 2026 • </textPath></text>
+                </svg>
+                <span>{COUPLE.monogram[0]}&amp;{COUPLE.monogram[1]}</span>
+              </div>
             </div>
           </section>
 
