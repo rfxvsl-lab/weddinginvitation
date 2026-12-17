@@ -281,7 +281,7 @@ export default function Invitation({ guest }: { guest: string }) {
           <section className={s.section}>
             <p className={s.eyebrowDark} data-rv="up">Our Moments</p>
             <h3 className={s.secTitle} data-rv="up">Galeri</h3>
-            <div className={s.gallery} data-rv="clip">
+            <div className={s.gallery}>
               {GALLERY.map((g, i) => (
                 <button key={g.id} type="button" className={s.gItem} onClick={() => setLightbox(i)} aria-label={`Perbesar foto: ${g.alt}`}>
                   <img src={gImg(g.id)} alt={g.alt} loading="lazy" />
