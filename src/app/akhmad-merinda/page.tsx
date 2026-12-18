@@ -55,7 +55,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const guest = guestFrom(sp.to);
   return (
     <div className={`${display.variable} ${script.variable} ${sans.variable}`}>
-      <link rel="preload" as="image" href="/assets/akhmad-merinda/frame-720.svg" media="(max-width: 899px)" />
+      <link rel="preload" as="image" href="/assets/akhmad-merinda/cover-720.svg" media="(max-width: 899px)" />
       <Invitation guest={guest} />
     </div>
   );
