@@ -405,3 +405,14 @@
 .coverNames { font-size: clamp(0.95rem, 4.6vw, 1.25rem); letter-spacing: 0.22em; white-space: nowrap; }
 .coverGuest { text-shadow: 0 1px 10px #f6f0e2, 0 0 22px #f6f0e2; }
 .coverGuest p { font-size: 0.78rem; }
+
+/* ---------- cover v4: layout resepsi di atas foto kedua mempelai ---------- */
+.cover { background: var(--forest); }
+.coverInner { color: var(--cream); }
+.coverEyebrow { color: var(--gold); text-shadow: 0 2px 18px rgba(0, 0, 0, 0.6); }
+.coverDate { color: #fff; text-shadow: 0 4px 30px rgba(0, 0, 0, 0.65); }
+.coverNames { color: var(--cream); text-shadow: 0 2px 18px rgba(0, 0, 0, 0.6); }
+.coverGuest { color: var(--cream); text-shadow: 0 2px 14px rgba(0, 0, 0, 0.7); }
+.coverGuest strong { color: #fff; }
+.cover .openBtn { background: var(--cream); color: var(--forest); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
+.cover .openBtn:hover { background: #fff; }

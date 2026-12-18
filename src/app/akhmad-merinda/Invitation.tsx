@@ -165,7 +165,8 @@ export default function Invitation({ guest }: { guest: string }) {
     <main className={s.page}>
       {!open && (
         <section className={`${s.cover} ${leaving ? s.coverOut : ''}`} aria-label="Sampul undangan resepsi Akhmad dan Merinda">
-          <img className={s.coverFrame} src={img('frame')} srcSet={srcSet('frame')} sizes="100vw" alt="" />
+          <img className={s.coverImg} src={img('cover')} srcSet={srcSet('cover')} sizes="100vw" alt="Akhmad dan Merinda dengan buket mawar merah di hutan pinus" />
+          <div className={s.coverShade} />
           <div className={s.coverInner}>
             <p className={s.coverEyebrow}>
               The
