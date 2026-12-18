@@ -5,7 +5,7 @@ import Invitation from './Invitation';
 /**
  * Undangan khusus Akhmad & Merinda — akad 28 Desember 2026 (Batu),
  * resepsi 29 Desember 2026 (Lowokwaru, Malang). Route statis.
- * Cover & pratinjau tautan TANPA tanggal acara (permintaan pemilik).
+ * Cover The Wedding Reception + tanggal resepsi besar (permintaan pemilik 18 Des 2026).
  * Nama tamu: /akhmad-merinda?to=Nama+Tamu — diedit sendiri oleh pengundang.
  * RSVP & ucapan lewat /api/custom-pages/akhmad-merinda/rsvp.
  */
@@ -14,8 +14,8 @@ const display = Playfair_Display({ subsets: ['latin'], style: ['normal', 'italic
 const script = Great_Vibes({ subsets: ['latin'], weight: '400', variable: '--am-script', display: 'swap' });
 const sans = Jost({ subsets: ['latin'], weight: ['300', '400', '500'], variable: '--am-sans', display: 'swap' });
 
-const TITLE = 'The Wedding of Akhmad & Merinda';
-const DESC = 'Undangan pernikahan Akhmad Nur Rochman & Merinda Safa Altafania.';
+const TITLE = 'The Wedding Reception of Akhmad & Merinda';
+const DESC = 'Undangan resepsi pernikahan Akhmad Nur Rochman & Merinda Safa Altafania — Selasa, 29 Desember 2026, Lowokwaru, Malang.';
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -55,7 +55,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const guest = guestFrom(sp.to);
   return (
     <div className={`${display.variable} ${script.variable} ${sans.variable}`}>
-      <link rel="preload" as="image" href="/assets/akhmad-merinda/cover-720.svg" media="(max-width: 899px)" />
+      <link rel="preload" as="image" href="/assets/akhmad-merinda/frame-720.svg" media="(max-width: 899px)" />
       <Invitation guest={guest} />
     </div>
   );

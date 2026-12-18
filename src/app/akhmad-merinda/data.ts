@@ -1,7 +1,9 @@
 /**
  * Data undangan Akhmad & Merinda — dari data pemilik 18 Desember 2026.
- * Cover TANPA tanggal acara (permintaan pemilik). Nama tamu via ?to=Nama+Tamu.
- * Tanpa amplop digital, tanpa daftar turut mengundang. Musik menyusul dari pemilik.
+ * Cover: The Wedding Reception, tanggal resepsi besar (29.12.26) — permintaan
+ * pemilik 18 Des 2026, menggantikan cover tanpa tanggal. Nama tamu via ?to=.
+ * Tanpa amplop digital, tanpa daftar turut mengundang.
+ * Musik: The Way You Look At Me — Nyoman Paul & Andi Rianto.
  */
 
 export const PAGE_KEY = 'akhmad-merinda';
@@ -21,8 +23,8 @@ export const COUPLE = {
   title: 'The Wedding of Akhmad & Merinda',
 };
 
-/** Target hitung mundur: akad, Senin 28 Desember 2026 09.00 WIB */
-export const COUNTDOWN_ISO = '2026-12-28T09:00:00+07:00';
+/** Target hitung mundur: resepsi, Selasa 29 Desember 2026 (jam bebas, ke awal hari) */
+export const COUNTDOWN_ISO = '2026-12-29T00:00:00+07:00';
 
 export interface EventInfo {
   id: 'akad' | 'resepsi';
@@ -103,8 +105,10 @@ export const TEXT = {
   kepada: 'Kepada Yth. Bapak/Ibu/Saudara/i',
 };
 
-/** Musik menyusul dari pemilik; isi URL file di sini untuk mengaktifkan pemutar. */
-export const MUSIC_URL: string | null = null;
+/** Musik latar undangan. */
+export const MUSIC_TITLE = 'The Way You Look At Me — Nyoman Paul & Andi Rianto';
+/** Audio AAC dibungkus base64 teks 4 bagian (jalur push hanya menerima teks). */
+export const MUSIC_PARTS = [0, 1, 2, 3].map((i) => `/assets/akhmad-merinda/music-${i}.b64.txt`);
 
 // Foto dibungkus SVG (data URI WebP di dalamnya) karena jalur push yang tersedia
 // hanya menerima file teks. Ganti ke .webp asli bila akses push biner sudah ada.
