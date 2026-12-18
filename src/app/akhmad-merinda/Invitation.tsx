@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import s from './akhmad-merinda.module.css';
-import { COUPLE, COUNTDOWN_ISO, EVENTS, GALLERY, MUSIC_URL, TEXT, calendarUrl, gImg, img, srcSet } from './data';
+import { COUPLE, COUNTDOWN_ISO, EVENTS, GALLERY, MUSIC_PARTS, MUSIC_TITLE, TEXT, calendarUrl, gImg, img, srcSet } from './data';
 import Wishes from './Wishes';
 
 function useReveal(open: boolean) {
@@ -89,11 +89,46 @@ export default function Invitation({ guest }: { guest: string }) {
     };
   }, [open, lightbox]);
 
+  const musicReady = useRef<Promise<string> | null>(null);
+
+  // Unduh 4 bagian base64, gabung jadi blob audio (sekali saja).
+  const loadMusic = () => {
+    if (!musicReady.current) {
+      musicReady.current = Promise.all(MUSIC_PARTS.map((u) => fetch(u).then((r) => r.text()))).then((parts) => {
+        const bin = atob(parts.join('').replace(/\s/g, ''));
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return URL.createObjectURL(new Blob([bytes], { type: 'audio/mp4' }));
+      });
+    }
+    return musicReady.current;
+  };
+
+  const startMusic = () => {
+    if (!audioRef.current) {
+      const a = new Audio();
+      a.loop = true;
+      a.preload = 'auto';
+      audioRef.current = a;
+    }
+    const a = audioRef.current;
+    // Kunci putar dibuka dari gestur klik (penting di iOS) selagi file diunduh.
+    if (!a.src) {
+      a.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+      a.play().catch(() => {});
+    }
+    loadMusic()
+      .then((url) => {
+        if (a.src !== url) a.src = url;
+        return a.play();
+      })
+      .then(() => setPlaying(true))
+      .catch(() => {});
+  };
+
   const openInvitation = () => {
     setLeaving(true);
-    if (MUSIC_URL && audioRef.current) {
-      audioRef.current.play().then(() => setPlaying(true)).catch(() => {});
-    }
+    startMusic();
     setTimeout(() => {
       setOpen(true);
       window.scrollTo(0, 0);
@@ -102,12 +137,11 @@ export default function Invitation({ guest }: { guest: string }) {
 
   const toggleMusic = () => {
     const a = audioRef.current;
-    if (!a) return;
-    if (playing) {
+    if (playing && a) {
       a.pause();
       setPlaying(false);
     } else {
-      a.play().then(() => setPlaying(true)).catch(() => {});
+      startMusic();
     }
   };
 
@@ -129,17 +163,20 @@ export default function Invitation({ guest }: { guest: string }) {
 
   return (
     <main className={s.page}>
-      {MUSIC_URL && <audio ref={audioRef} src={MUSIC_URL} loop preload="none" />}
-
       {!open && (
-        <section className={`${s.cover} ${leaving ? s.coverOut : ''}`} aria-label="Sampul undangan">
-          <img className={s.coverImg} src={img('cover')} srcSet={srcSet('cover')} sizes="100vw" alt="Akhmad dan Merinda dengan buket mawar merah di hutan pinus" />
-          <div className={s.coverShade} />
+        <section className={`${s.cover} ${leaving ? s.coverOut : ''}`} aria-label="Sampul undangan resepsi Akhmad dan Merinda">
+          <img className={s.coverFrame} src={img('frame')} srcSet={srcSet('frame')} sizes="100vw" alt="" />
           <div className={s.coverInner}>
-            <p className={s.eyebrow}>The Wedding Of</p>
-            <h1 className={s.coverNames}>
-              Akhmad <span className={s.amp}>&amp;</span> Merinda
+            <p className={s.coverEyebrow}>
+              The
+              <span>Wedding Reception</span>
+            </p>
+            <h1 className={s.coverDate} aria-label="29 Desember 2026">
+              <span>29</span>
+              <span>12</span>
+              <span>26</span>
             </h1>
+            <p className={s.coverNames}>Akhmad &amp; Merinda</p>
             <div className={s.coverGuest}>
               <p>{TEXT.kepada}</p>
               <strong>{guest || 'Tamu Undangan'}</strong>
@@ -156,11 +193,9 @@ export default function Invitation({ guest }: { guest: string }) {
         <>
           <div id="am-progress" className={s.progress} aria-hidden />
           <div className={s.grain} aria-hidden />
-          {MUSIC_URL && (
-            <button type="button" className={`${s.musicBtn} ${playing ? s.spin : ''}`} onClick={toggleMusic} aria-label={playing ? 'Matikan musik' : 'Putar musik'}>
-              ♪
-            </button>
-          )}
+          <button type="button" className={`${s.musicBtn} ${playing ? s.spin : ''}`} onClick={toggleMusic} aria-label={playing ? 'Matikan musik' : 'Putar musik'} title={MUSIC_TITLE}>
+            ♪
+          </button>
 
           {/* Hero */}
           <section className={s.hero}>
@@ -171,7 +206,7 @@ export default function Invitation({ guest }: { guest: string }) {
               <h2 className={s.heroNames} data-rv="up">
                 Akhmad <span className={s.amp}>&amp;</span> Merinda
               </h2>
-              <p className={s.heroDate} data-rv="up">28 . 12 . 2026</p>
+              <p className={s.heroDate} data-rv="up">29 . 12 . 2026</p>
             </div>
             <span className={s.scrollHint} aria-hidden>⌄</span>
           </section>
@@ -179,7 +214,7 @@ export default function Invitation({ guest }: { guest: string }) {
           <div className={s.marquee} aria-hidden>
             <div className={s.marqueeTrack}>
               {Array.from({ length: 2 }).map((_, k) => (
-                <span key={k}>Akhmad <i>&amp;</i> Merinda — 28.12.2026 — Akhmad <i>&amp;</i> Merinda — 28.12.2026 —&nbsp;</span>
+                <span key={k}>Akhmad <i>&amp;</i> Merinda — 29.12.2026 — Akhmad <i>&amp;</i> Merinda — 29.12.2026 —&nbsp;</span>
               ))}
             </div>
           </div>
@@ -229,11 +264,11 @@ export default function Invitation({ guest }: { guest: string }) {
           <section className={s.section}>
             <p className={s.eyebrowDark} data-rv="up">Save The Date</p>
             <h3 className={s.secTitle} data-rv="up">Menghitung Hari</h3>
-            <p className={s.body} data-rv="up">Senin, 28 Desember 2026 — akad nikah kami.</p>
+            <p className={s.body} data-rv="up">Selasa, 29 Desember 2026 — resepsi kami.</p>
             {cd.done ? (
               <p className={s.body} data-rv="up">Hari bahagia itu telah tiba.</p>
             ) : (
-              <div className={s.countdown} data-rv="zoom" role="timer" aria-label="Hitung mundur ke akad nikah">
+              <div className={s.countdown} data-rv="zoom" role="timer" aria-label="Hitung mundur ke resepsi">
                 {[
                   [cd.d, 'Hari'],
                   [cd.h, 'Jam'],
@@ -317,7 +352,7 @@ export default function Invitation({ guest }: { guest: string }) {
               <div className={s.ring} data-rv="zoom" aria-hidden>
                 <svg viewBox="0 0 120 120">
                   <defs><path id="am-ring" d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0" /></defs>
-                  <text><textPath href="#am-ring">AKHMAD &amp; MERINDA • 28 . 12 . 2026 • </textPath></text>
+                  <text><textPath href="#am-ring">AKHMAD &amp; MERINDA • 29 . 12 . 2026 • </textPath></text>
                 </svg>
                 <span>{COUPLE.monogram[0]}&amp;{COUPLE.monogram[1]}</span>
               </div>

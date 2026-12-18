@@ -350,3 +350,58 @@
   .marqueeTrack, .ring svg, .cdBox strong { animation: none !important; }
   .page [data-rv='clip'] { clip-path: none; }
 }
+
+/* ---------- cover v3: The Wedding Reception, tanggal resepsi besar ---------- */
+.cover { background: #f6f0e2; }
+.coverFrame {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: 50% 50%;
+  animation: frameIn 1.6s ease both;
+}
+@keyframes frameIn { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: none; } }
+.coverInner {
+  color: #4a5a3c;
+  padding: max(3rem, env(safe-area-inset-top)) 4.2rem max(2rem, env(safe-area-inset-bottom));
+}
+.coverEyebrow {
+  margin: 0; text-transform: uppercase; color: #5c6b4a;
+  font-family: var(--am-display), serif; font-weight: 500;
+  font-size: 0.95rem; letter-spacing: 0.34em; line-height: 1.9;
+  animation: coverUp 1s 0.15s ease both;
+}
+.coverEyebrow span { display: block; font-size: clamp(1.05rem, 5.4vw, 1.45rem); letter-spacing: 0.3em; }
+.coverDate {
+  margin: 1.6rem 0 0; display: grid; justify-items: center;
+  font-family: var(--am-display), serif; font-weight: 500;
+  font-size: clamp(4.6rem, 24vw, 7.5rem); line-height: 1.04; color: #66744e;
+}
+.coverDate span { animation: coverUp 1s ease both; }
+.coverDate span:nth-child(1) { animation-delay: 0.35s; }
+.coverDate span:nth-child(2) { animation-delay: 0.55s; }
+.coverDate span:nth-child(3) { animation-delay: 0.75s; }
+@keyframes coverUp { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+.coverNames {
+  margin: 1.8rem 0 0; text-transform: uppercase;
+  font-family: var(--am-display), serif; font-weight: 500;
+  font-size: clamp(1.15rem, 5.6vw, 1.5rem); letter-spacing: 0.32em; color: #5c6b4a;
+  text-shadow: none; animation: coverUp 1s 0.95s ease both;
+}
+.coverGuest { color: #4a5a3c; animation: coverUp 1s 1.1s ease both; }
+.coverGuest strong { color: #3d4c31; }
+.coverGuest small { opacity: 0.75; }
+.cover .openBtn {
+  background: #4a5a3c; color: #f6f0e2;
+  box-shadow: 0 10px 26px rgba(74, 90, 60, 0.35);
+  animation: coverUp 1s 1.25s ease both;
+}
+.cover .openBtn:hover { background: #3d4c31; }
+@media (prefers-reduced-motion: reduce) {
+  .coverFrame, .coverEyebrow, .coverDate span, .coverNames, .coverGuest, .cover .openBtn { animation: none !important; }
+}
+
+/* cover v3.1: satu baris seperti referensi, teks tamu terbaca di atas bunga */
+.coverInner { padding-inline: 3.2rem; }
+.coverEyebrow span { font-size: clamp(0.8rem, 4.1vw, 1.05rem); letter-spacing: 0.2em; white-space: nowrap; }
+.coverNames { font-size: clamp(0.95rem, 4.6vw, 1.25rem); letter-spacing: 0.22em; white-space: nowrap; }
+.coverGuest { text-shadow: 0 1px 10px #f6f0e2, 0 0 22px #f6f0e2; }
+.coverGuest p { font-size: 0.78rem; }
